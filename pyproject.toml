@@ -14,6 +14,7 @@ dependencies = [
     "pandas",
     "pillow",
     "soundfile",
+    "speechbrain==1.1.2",
     "torch==2.8.0; sys_platform == 'darwin'",
     "torch==2.9.1+cu130; sys_platform == 'linux'",
     "torch-audiomentations",
@@ -28,7 +29,16 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["black", "isort", "pre-commit"]
+dev = ["pre-commit", "ruff==0.17.6"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+include = ["*.py", "*.pyi"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501", "F401", "F403"]
 
 [tool.uv]
 environments = [

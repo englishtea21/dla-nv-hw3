@@ -1,0 +1,5 @@
+_target_: src.model.tacotron2.Tacotron2Adapter
+source: speechbrain/tts-tacotron2-ljspeech
+revision: d01e530d6d8e1b388c04b882305867addbed4389
+savedir: data/pretrained/tacotron2-ljspeech
+device: cpu
