@@ -1,0 +1,48 @@
+[project]
+name = "dla-n-hw3"
+version = "0.1.0"
+description = "HiFi-GAN vocoder for Deep Learning in Audio"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "comet-ml",
+    "datasets",
+    "hydra-core",
+    "librosa",
+    "matplotlib",
+    "numpy==2.2.6",
+    "omegaconf",
+    "pandas",
+    "pillow",
+    "soundfile",
+    "torch==2.8.0; sys_platform == 'darwin'",
+    "torch==2.9.1+cu130; sys_platform == 'linux'",
+    "torch-audiomentations",
+    "torchaudio==2.8.0; sys_platform == 'darwin'",
+    "torchaudio==2.9.1+cu130; sys_platform == 'linux'",
+    "torchcodec==0.8.1+cu130; sys_platform == 'linux'",
+    "torchvision==0.23.0; sys_platform == 'darwin'",
+    "torchvision==0.24.1+cu130; sys_platform == 'linux'",
+    "tqdm",
+    "wandb",
+    "wget",
+]
+
+[dependency-groups]
+dev = ["black", "isort", "pre-commit"]
+
+[tool.uv]
+environments = [
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130", marker = "sys_platform == 'linux'" }
+torchaudio = { index = "pytorch-cu130", marker = "sys_platform == 'linux'" }
+torchcodec = { index = "pytorch-cu130", marker = "sys_platform == 'linux'" }
+torchvision = { index = "pytorch-cu130", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
