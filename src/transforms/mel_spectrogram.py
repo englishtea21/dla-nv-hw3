@@ -1,3 +1,6 @@
+import json
+from hashlib import sha256
+
 from torch import nn
 from torchaudio.transforms import MelSpectrogram as AudioMelSpectrogram
 
@@ -28,7 +31,7 @@ class MelSpectrogram(nn.Module):
         self.n_fft = n_fft
         self.hop_length = hop_length
         self.log_floor = log_floor
-        self.transform = AudioMelSpectrogram(
+        mel_settings = dict(
             sample_rate=sample_rate,
             n_fft=n_fft,
             win_length=win_length,
@@ -43,6 +46,9 @@ class MelSpectrogram(nn.Module):
             center=True,
             pad_mode="reflect",
         )
+        self.transform = AudioMelSpectrogram(**mel_settings)
+        settings = json.dumps({**mel_settings, "log_floor": log_floor}, sort_keys=True)
+        self.cache_key = sha256(settings.encode()).hexdigest()[:16]
 
     def forward(self, audio):
         if audio.ndim != 2 or audio.size(-1) <= self.n_fft // 2:

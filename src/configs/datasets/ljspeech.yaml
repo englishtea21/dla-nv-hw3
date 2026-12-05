@@ -1,0 +1,17 @@
+train:
+  _target_: src.datasets.LJSpeechDataset
+  data_dir: ${data.data_dir}
+  split: train
+  val_size: ${data.val_size}
+  split_seed: ${data.split_seed}
+  mel_transform: ${mel}
+  segment_size: ${data.segment_size}
+  mel_cache: ${data.mel_cache}
+val:
+  _target_: src.datasets.LJSpeechDataset
+  data_dir: ${data.data_dir}
+  split: val
+  val_size: ${data.val_size}
+  split_seed: ${data.split_seed}
+  mel_transform: ${mel}
+  mel_cache: ${data.mel_cache}

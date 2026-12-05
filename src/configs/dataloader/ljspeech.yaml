@@ -3,6 +3,6 @@ batch_size: 8
 num_workers: 2
 pin_memory: false
 collate_fn:
-  _target_: src.datasets.collate.ljspeech_collate_fn
+  _target_: src.datasets.collate.collate_fn
   _partial_: true
   mel_log_floor: ${mel.log_floor}

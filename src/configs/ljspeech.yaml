@@ -1,0 +1,15 @@
+defaults:
+  - mel: tacotron2
+  - datasets: ljspeech
+  - dataloader: ljspeech
+  - _self_
+
+data:
+  data_dir: data/LJSpeech-1.1
+  val_size: 100
+  split_seed: 42
+  segment_size: 8192
+  mel_cache: "off"  # off,lazy, or precompute
+
+transforms:
+  batch_transforms: {}
