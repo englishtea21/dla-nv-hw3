@@ -48,6 +48,8 @@ def main(config):
         model = torch.nn.ModuleDict(dict(model))
     model.to(device)
     logger.info(model)
+    n_parameters = sum(parameter.numel() for parameter in model.parameters())
+    logger.info("Total parameters: %s", f"{n_parameters:,}")
 
     metrics = {
         part: [
