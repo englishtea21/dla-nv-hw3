@@ -70,7 +70,10 @@ trainer:
   log_step: 2
   save_period: 5
   save_dir: saved
+  hf_push_to_hub: false
+  hf_repo_id: ${oc.env:HF_REPO_ID}
+  hf_repo_is_private: true
   resume_from: null
   override: false
-  monitor: "off"
+  monitor: "min val_loss_g"
   skip_oom: false

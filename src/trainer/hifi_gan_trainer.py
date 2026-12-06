@@ -1,6 +1,7 @@
 from itertools import chain
 
 import torch
+from huggingface_hub import CommitOperationAdd, HfApi
 from hydra.utils import instantiate
 
 from src.logger.utils import plot_mel_comparison
@@ -45,6 +46,19 @@ class HiFiGANTrainer(BaseTrainer):
             text_encoder=text_encoder,
             **kwargs,
         )
+        self.hf_api = None
+        if self.cfg_trainer.get("hf_push_to_hub", False):
+            repo_id = self.cfg_trainer.get("hf_repo_id")
+            if not repo_id:
+                raise ValueError("Set trainer.hf_repo_id to upload checkpoints")
+            self.hf_api = HfApi()
+            repo = self.hf_api.create_repo(
+                repo_id,
+                private=self.cfg_trainer.get("hf_repo_is_private", True),
+                repo_type="model",
+                exist_ok=True,
+            )
+            self.hf_repo_id = repo.repo_id
 
     def train(self):
         # A step interrupted between the D and G updates is not resumable.
@@ -139,6 +153,26 @@ class HiFiGANTrainer(BaseTrainer):
             "mel_spectrograms",
             plot_mel_comparison(mels[..., :frames], hop_length, sample_rate),
         )
+
+    def _save_checkpoint(self, epoch, save_best=False, only_best=False):
+        checkpoint = super()._save_checkpoint(
+            epoch, save_best=save_best, only_best=only_best
+        )
+        if self.hf_api is not None:
+            paths = ["checkpoint-last/checkpoint.pth"]
+            if save_best:
+                paths.append("checkpoint-best/checkpoint.pth")
+            self.hf_api.create_commit(
+                repo_id=self.hf_repo_id,
+                repo_type="model",
+                commit_message=f"Update checkpoint after epoch {epoch}",
+                operations=[
+                    CommitOperationAdd(path_in_repo=path, path_or_fileobj=checkpoint)
+                    for path in paths
+                ],
+            )
+            self.logger.info(f"Updated {self.hf_repo_id}: {', '.join(paths)}")
+        return checkpoint
 
     def _optimizer_state(self):
         return {

@@ -458,7 +458,7 @@ class BaseTrainer:
 
     def _save_checkpoint(self, epoch, save_best=False, only_best=False):
         """
-        Save the checkpoints.
+        Save the checkpoints and return the path to the saved file.
 
         Args:
             epoch (int): current epoch number.
@@ -488,6 +488,8 @@ class BaseTrainer:
             if self.config.writer.log_checkpoints:
                 self.writer.add_checkpoint(best_path, str(self.checkpoint_dir.parent))
             self.logger.info("Saving current best: model_best.pth ...")
+            return best_path
+        return filename
 
     def _resume_checkpoint(self, resume_path):
         """

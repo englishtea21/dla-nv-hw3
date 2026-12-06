@@ -7,6 +7,7 @@ dependencies = [
     "auraloss>=0.4.0",
     "comet-ml",
     "datasets",
+    "huggingface-hub",
     "hydra-core",
     "librosa",
     "matplotlib",
