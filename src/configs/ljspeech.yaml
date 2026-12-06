@@ -9,7 +9,7 @@ data:
   val_size: 100
   split_seed: 42
   segment_size: 8192
-  mel_cache: "off"  # off,lazy, or precompute
+  mel_cache: "lazy"  # off,lazy, or precompute
 
 transforms:
   batch_transforms: {}

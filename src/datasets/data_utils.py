@@ -43,16 +43,16 @@ def move_batch_transforms_to_device(batch_transforms, device):
                 transforms[transform_name] = transforms[transform_name].to(device)
 
 
-def get_dataloaders(config, text_encoder, device):
+def get_dataloaders(config, text_encoder=None, device="cpu", val_batch_size=None):
     """
     Create dataloaders for each of the dataset partitions.
     Also creates instance and batch transforms.
 
     Args:
         config (DictConfig): hydra experiment config.
-        text_encoder (CTCTextEncoder): instance of the text encoder
-            for the datasets.
+        text_encoder (CTCTextEncoder | None): optional encoder for text datasets.
         device (str): device to use for batch transforms.
+        val_batch_size (int | None): override batch size for evaluation partitions.
     Returns:
         dataloaders (dict[DataLoader]): dict containing dataloader for a
             partition defined by key.
@@ -65,25 +65,31 @@ def get_dataloaders(config, text_encoder, device):
     move_batch_transforms_to_device(batch_transforms, device)
 
     # dataloaders init
+    dataset_kwargs = {"text_encoder": text_encoder} if text_encoder is not None else {}
+    collate_kwargs = (
+        {} if "collate_fn" in config.dataloader else {"collate_fn": collate_fn}
+    )
     dataloaders = {}
     for dataset_partition in config.datasets.keys():
-        # dataset partition init
-        dataset = instantiate(
-            config.datasets[dataset_partition], text_encoder=text_encoder
-        )  # instance transforms are defined inside
+        dataset = instantiate(config.datasets[dataset_partition], **dataset_kwargs)
+        is_train = dataset_partition == "train"
+        batch_size = config.dataloader.batch_size
+        if not is_train and val_batch_size is not None:
+            batch_size = val_batch_size
 
-        assert config.dataloader.batch_size <= len(dataset), (
-            f"The batch size ({config.dataloader.batch_size}) cannot "
-            f"be larger than the dataset length ({len(dataset)})"
-        )
+        if is_train and batch_size > len(dataset):
+            raise ValueError(
+                f"Training batch size {batch_size} exceeds dataset size {len(dataset)}"
+            )
 
         partition_dataloader = instantiate(
             config.dataloader,
             dataset=dataset,
-            collate_fn=collate_fn,
-            drop_last=(dataset_partition == "train"),
-            shuffle=(dataset_partition == "train"),
+            batch_size=batch_size,
+            drop_last=is_train,
+            shuffle=is_train,
             worker_init_fn=set_worker_seed,
+            **collate_kwargs,
         )
         dataloaders[dataset_partition] = partition_dataloader
 
