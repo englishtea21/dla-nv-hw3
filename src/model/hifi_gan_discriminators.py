@@ -26,18 +26,18 @@ class _FeatureDiscriminator(nn.Module):
             raise ValueError("The output convolution must have one output channel")
 
         normalize = _NORMALIZATIONS[normalization]
-        self.convs = nn.ModuleList(normalize(conv) for conv in convs[:-1])
-        self.output_conv = normalize(convs[-1])
+        self.convs = nn.ModuleList(normalize(conv) for conv in convs)
         self.activation = nn.LeakyReLU(negative_slope)
 
     def forward(self, x):
         features = []
-        for conv in self.convs:
+        for conv in self.convs[:-1]:
             x = self.activation(conv(x))
             features.append(x)
-        x = self.output_conv(x)
+        x = self.convs[-1](x)
         features.append(x)
-        return x.flatten(1), features
+        # aggregate scores from feature emb to get a scalar score
+        return x.flatten(1).mean(dim=-1), features
 
 
 class _PeriodDiscriminator(_FeatureDiscriminator):
