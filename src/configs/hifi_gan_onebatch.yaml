@@ -1,5 +1,6 @@
 defaults:
   - hifi_gan
+  - override model: hifi_gan_middle_ds_lite
   - _self_
 
 data:
@@ -38,6 +39,7 @@ trainer:
   log_step: 50
   monitor: "off"
   hf_repo_id: null
+  device: cpu
 
 loss_function:
   _target_: src.loss.hifi_gan.HiFiGANLoss

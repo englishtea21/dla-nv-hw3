@@ -1,11 +1,21 @@
 defaults:
-  - ljspeech
-  - model: hifi_gan
+  - model: hifi_gan_classic
   - writer: cometml
+  - mel: tacotron2
+  - datasets: ljspeech
+  - dataloader: ljspeech
   - _self_
 
 data:
-  val_batch_size: 1
+  data_dir: data/LJSpeech-1.1
+  val_size: 512
+  split_seed: 42
+  val_batch_size: 64
+  segment_size: 24576
+  mel_cache: "lazy"
+
+transforms:
+  batch_transforms: {}
 
 optimizer:
   generator:
