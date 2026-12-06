@@ -13,10 +13,11 @@ dataloader:
 datasets:
   train:
     limit: ${dataloader.batch_size}
+    segment_size: 8192
     random_crop: false
   val:
     split: train
-    segment_size: ${data.segment_size}
+    segment_size: null
     limit: ${datasets.train.limit}
     random_crop: false
 
@@ -30,7 +31,7 @@ optimizer:
     weight_decay: 1e-5
   discriminator:
     _target_: torch.optim.AdamW
-    lr: 1e-4
+    lr: 5e-4
     weight_decay: 0.001
 
 trainer:

@@ -47,6 +47,10 @@ def main(config):
     if not isinstance(model, torch.nn.Module):
         model = torch.nn.ModuleDict(dict(model))
     model.to(device)
+    if config.trainer.get("compile", False):
+        modules = model.values() if isinstance(model, torch.nn.ModuleDict) else (model,)
+        for module in modules:
+            module.compile()
     logger.info(model)
     n_parameters = sum(parameter.numel() for parameter in model.parameters())
     logger.info("Total parameters: %s", f"{n_parameters:,}")

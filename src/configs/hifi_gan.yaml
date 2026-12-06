@@ -8,10 +8,10 @@ defaults:
 
 data:
   data_dir: data/LJSpeech-1.1
-  val_size: 512
+  val_size: 1024
   split_seed: 42
-  val_batch_size: 64
-  segment_size: 24576
+  val_batch_size: 1
+  segment_size: 49152
   mel_cache: "lazy"
 
 transforms:
@@ -24,16 +24,16 @@ optimizer:
     weight_decay: 1e-5
   discriminator:
     _target_: torch.optim.AdamW
-    lr: 1e-5
+    lr: 1e-4
     weight_decay: 0.01
 
 lr_scheduler:
   generator:
     _target_: torch.optim.lr_scheduler.ExponentialLR
-    gamma: 0.999
+    gamma: 0.966
   discriminator:
     _target_: torch.optim.lr_scheduler.ExponentialLR
-    gamma: 0.999
+    gamma: 0.966
 
 loss_function:
   _target_: src.loss.hifi_gan.HiFiGANLoss
@@ -69,15 +69,16 @@ writer:
     - score_msd_fake
 
 trainer:
+  compile: false
   factory:
     _target_: src.trainer.hifi_gan_trainer.HiFiGANTrainer.from_config
     _partial_: true
   device: auto
   device_tensors: [mel, waveform]
   seed: 1
-  n_epochs: 10
+  n_epochs: 20
   epoch_len: null
-  log_step: 100
+  log_step: 500
   save_period: 5
   save_dir: saved
   hf_push_to_hub: false
