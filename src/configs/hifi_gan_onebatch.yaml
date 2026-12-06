@@ -1,0 +1,54 @@
+defaults:
+  - hifi_gan
+  - _self_
+
+data:
+  mel_cache: "lazy"
+
+dataloader:
+  batch_size: 2
+  num_workers: 0
+
+datasets:
+  train:
+    limit: ${dataloader.batch_size}
+    random_crop: false
+  val:
+    split: train
+    segment_size: ${data.segment_size}
+    limit: ${datasets.train.limit}
+    random_crop: false
+
+writer:
+  run_name: hifi_gan_onebatch
+
+optimizer:
+  generator:
+    _target_: torch.optim.AdamW
+    lr: 1e-3
+    weight_decay: 1e-5
+  discriminator:
+    _target_: torch.optim.AdamW
+    lr: 1e-4
+    weight_decay: 0.001
+
+trainer:
+  epoch_len: 100
+  n_epochs: 20
+  log_step: 50
+  monitor: "off"
+  hf_repo_id: null
+
+loss_function:
+  _target_: src.loss.hifi_gan.HiFiGANLoss
+  fm_weight: 2.0
+  stft_weight: 1.0
+  mel_weight: 45.0
+  stft_loss:
+    _target_: src.loss.msstft.MSSTFTLoss
+    fft_sizes: [256, 512, 1024]
+    hop_sizes: [64, 128, 256]
+    win_lengths: [256, 512, 1024]
+  mel_loss:
+    _target_: src.loss.mel.MelLoss
+    mel_transform: ${mel}

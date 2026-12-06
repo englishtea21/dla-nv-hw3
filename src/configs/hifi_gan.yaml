@@ -66,8 +66,8 @@ trainer:
   device_tensors: [mel, waveform]
   seed: 1
   n_epochs: 10
-  epoch_len: 4
-  log_step: 2
+  epoch_len: null
+  log_step: 100
   save_period: 5
   save_dir: saved
   hf_push_to_hub: false

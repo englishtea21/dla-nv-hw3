@@ -23,9 +23,12 @@ class LJSpeechDataset(Dataset):
         mel_transform,
         segment_size=None,
         mel_cache="off",
+        limit=None,
+        random_crop=True,
     ):
         self.data_dir = Path(data_dir)
         self.mel_transform = mel_transform
+        self.random_crop = random_crop
         self.segment_size = segment_size
         self.hop_length = mel_transform.hop_length
         self.mel_pad_value = log(mel_transform.log_floor)
@@ -54,7 +57,9 @@ class LJSpeechDataset(Dataset):
         selected_ids = (
             utterance_ids[:val_size] if split == "val" else utterance_ids[val_size:]
         )
-        self.utterance_ids = sorted(selected_ids)
+        if limit is not None and limit < 1:
+            raise ValueError("limit must be positive")
+        self.utterance_ids = sorted(selected_ids)[:limit]
         self.transcripts = transcripts
         self.cache_dir = self._make_cache_dir() if mel_cache != "off" else None
         if mel_cache == "precompute":
@@ -152,7 +157,11 @@ class LJSpeechDataset(Dataset):
         target_frames = target_size // self.hop_length
 
         last_start = (num_samples - target_size) // self.hop_length
-        start_frame = torch.randint(last_start + 1, ()).item() if last_start > 0 else 0
+        start_frame = (
+            torch.randint(last_start + 1, ()).item()
+            if self.random_crop and last_start > 0
+            else 0
+        )
         start_sample = start_frame * self.hop_length
         waveform = waveform[..., start_sample : start_sample + target_size]
         end_frame = min(full_frames, start_frame + target_frames)
