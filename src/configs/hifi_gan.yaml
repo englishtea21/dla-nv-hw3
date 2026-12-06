@@ -1,0 +1,4 @@
+defaults:
+  - mel: tacotron2
+  - model: hifi_gan
+  - _self_
