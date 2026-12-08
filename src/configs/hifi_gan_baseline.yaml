@@ -7,12 +7,16 @@ defaults:
   - _self_
 
 data:
-  data_dir: data/LJSpeech-1.1
+  data_dir: "/home/kdemyokhin/casual/datasets/LJSpeech-1.1"
   val_size: 1024
   split_seed: 42
   val_batch_size: 1
-  segment_size: 49152
+  segment_size: 65536
   mel_cache: "lazy"
+
+dataloader:
+  batch_size: 16
+  num_workers: 8
 
 transforms:
   batch_transforms: {}
@@ -25,7 +29,7 @@ optimizer:
   discriminator:
     _target_: torch.optim.AdamW
     lr: 1e-4
-    weight_decay: 0.01
+    weight_decay: 0.001
 
 lr_scheduler:
   generator:
@@ -52,8 +56,9 @@ loss_function:
 metrics: {}
 
 writer:
-  project_name: hifi_gan
-  run_name: hifi_gan
+  mode: online
+  project_name: dla_hw3_hifi_gan
+  run_name: hifi_gan_classic_testing
   loss_names:
     - loss_d
     - loss_d_real
@@ -78,10 +83,10 @@ trainer:
   seed: 1
   n_epochs: 20
   epoch_len: null
-  log_step: 500
-  save_period: 5
+  log_step: 150
+  save_period: 4
   save_dir: saved
-  hf_push_to_hub: false
+  hf_push_to_hub: true
   hf_repo_id: ${oc.env:HF_REPO_ID}
   hf_repo_is_private: true
   resume_from: null

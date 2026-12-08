@@ -1,13 +1,14 @@
 defaults:
-  - hifi_gan
+  - hifi_gan_baseline
   - override model: hifi_gan_middle_ds_lite
   - _self_
 
 data:
   mel_cache: "lazy"
+  segment_size: 8192
 
 dataloader:
-  batch_size: 2
+  batch_size: 32
   num_workers: 0
 
 datasets:
@@ -22,7 +23,8 @@ datasets:
     random_crop: false
 
 writer:
-  run_name: hifi_gan_onebatch
+  mode: offline
+  run_name: one_batch_overfit_testing
 
 optimizer:
   generator:
@@ -40,7 +42,8 @@ trainer:
   log_step: 50
   monitor: "off"
   hf_repo_id: null
-  device: cpu
+  hf_push_to_hub: false
+  device: cuda
 
 loss_function:
   _target_: src.loss.hifi_gan.HiFiGANLoss
