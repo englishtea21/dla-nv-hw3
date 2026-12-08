@@ -2,6 +2,7 @@ import io
 
 import matplotlib.pyplot as plt
 import PIL
+from matplotlib.colors import Normalize
 from matplotlib.figure import Figure
 from torchvision.transforms import ToTensor
 
@@ -69,25 +70,37 @@ def plot_spectrogram(spectrogram, name=None):
 
 
 def plot_mel_comparison(spectrograms, hop_length, sample_rate):
-    """Render two log-mels with the same time and color scales as a PIL image."""
     values = spectrograms.detach().cpu().numpy()
-    _, n_mels, n_frames = values.shape
+    original, generated = values
+    difference = abs(original - generated)
+
+    n_mels, n_frames = original.shape
     duration = n_frames * hop_length / sample_rate
-    figure = Figure(figsize=(12, 4), layout="constrained")
-    axes = figure.subplots(1, 2, sharex=True, sharey=True)
-    limits = {"vmin": values.min(), "vmax": values.max()}
-    for axis, mel, title in zip(axes, values, ("Original", "Generated"), strict=True):
-        panel = axis.imshow(
-            mel,
+    figure = Figure(figsize=(18, 4), layout="constrained")
+    axes = figure.subplots(1, 3, sharex=True, sharey=True)
+
+    mel_scale = Normalize(values.min(), values.max())
+    difference_scale = Normalize(0, difference.max() or 1.0)
+    panels = (
+        (original, "Original", "viridis", mel_scale),
+        (generated, "Generated", "viridis", mel_scale),
+        (difference, "L1 difference", "magma", difference_scale),
+    )
+    for axis, (data, title, cmap, scale) in zip(axes, panels, strict=True):
+        axis.imshow(
+            data,
+            cmap=cmap,
+            norm=scale,
             origin="lower",
             aspect="auto",
             interpolation="nearest",
             extent=(0, duration, 0, n_mels),
-            **limits,
         )
         axis.set(title=title, xlabel="Time (s)")
     axes[0].set_ylabel("Mel bin")
-    figure.colorbar(panel, ax=axes, label="Log-mel")
+    figure.colorbar(axes[0].images[0], ax=axes[:2], label="Log-mel")
+    figure.colorbar(axes[2].images[0], ax=axes[2], label="Absolute log-mel difference")
+
     with io.BytesIO() as buffer:
         figure.savefig(buffer, format="png")
         buffer.seek(0)
