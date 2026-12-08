@@ -12,4 +12,4 @@ run() {
 # run hifi_gan_ms_stft_loss model=hifi_gan_classic writer.run_name=classic_gan_ms_stft_loss
 # run hifi_gan_baseline model=hifi_gan_classic_g_middle_ds writer.run_name=classic_g_middle_ds
 # run hifi_gan_baseline model=hifi_gan_middle_ds_lite writer.run_name=middle_g_lite_ds
-run hifi_gan_strong_ms_stft model=hifi_gan_classic writer.run_name=classic_gan_strong_ms_stft
+run classic_gan_middle_ds_strong_ms_stft model=hifi_gan_classic_g_middle_ds writer.run_name=classic_gan_middle_ds_strong_ms_stft
