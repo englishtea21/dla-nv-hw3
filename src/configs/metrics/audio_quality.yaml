@@ -1,0 +1,8 @@
+train: []
+inference:
+  - _target_: src.metrics.PESQMetric
+    name: pesq
+    sample_rate: ${mel.sample_rate}
+  - _target_: src.metrics.UTMOSMetric
+    name: utmos
+    sample_rate: ${mel.sample_rate}
