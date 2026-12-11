@@ -1,0 +1,6 @@
+input_dir: ???
+output_csv: ${input_dir}/utmos.csv
+metric:
+  _target_: src.metrics.UTMOSMetric
+  sample_rate: 22050
+  device: cpu
