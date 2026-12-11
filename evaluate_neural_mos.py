@@ -6,6 +6,7 @@ import hydra
 import soundfile as sf
 import torch
 from hydra.utils import instantiate
+from torchaudio.functional import resample
 
 
 @hydra.main(
@@ -19,12 +20,13 @@ def main(config):
     metric = instantiate(config.metric)
     scores = []
     for path in paths:
-        waveform, rate = sf.read(path, dtype="float32")
-        if rate != metric.sample_rate or waveform.ndim != 1 or waveform.size == 0:
-            raise ValueError(
-                f"Expected non-empty mono audio at {metric.sample_rate} Hz: {path}"
-            )
-        score = metric(torch.from_numpy(waveform)[None], torch.tensor([waveform.size]))
+        samples, rate = sf.read(path, dtype="float32", always_2d=True)
+        if not len(samples):
+            raise ValueError(f"Empty audio file: {path}")
+        waveform = torch.from_numpy(samples).mean(dim=1)
+        if rate != metric.sample_rate:
+            waveform = resample(waveform, rate, metric.sample_rate)
+        score = metric(waveform[None], torch.tensor([waveform.numel()]))
         scores.append((path.stem, score))
 
     output = Path(config.output_csv)
