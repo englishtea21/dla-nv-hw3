@@ -1,6 +1,11 @@
 input_dir: ???
-output_csv: ${input_dir}/utmos.csv
-metric:
+output_csv: ${input_dir}/speech_quality.csv
+mos:
   _target_: src.metrics.UTMOSMetric
   sample_rate: 22050
   device: cpu
+reference_dir: null
+pesq:
+  _target_: src.metrics.PESQMetric
+  sample_rate: ${mos.sample_rate}
+  mode: wb
