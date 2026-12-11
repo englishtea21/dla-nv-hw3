@@ -29,20 +29,27 @@ def main(config):
     if not paths:
         raise ValueError(f"No WAV files in {config.input_dir}")
 
-    utmos = instantiate(config.mos)
-    sample_rate = utmos.sample_rate
-    columns = ["utmos"]
+    mos = instantiate(config.mos)
+    sample_rate = mos.sample_rate
+    mos_name = type(mos).__name__
+    columns = [mos_name]
     if config.reference_dir:
         pesq = instantiate(config.pesq)
-        columns.extend(["pesq", "stoi"])
+        columns.extend([f"{mos_name}_reference", "pesq", "stoi"])
 
     scores = []
     for path in paths:
         generated = read_mono(path, sample_rate)
         length = torch.tensor([generated.size(1)])
-        row = [path.stem, utmos(generated, length)]
+        row = [path.stem, mos(generated, length)]
         if config.reference_dir:
-            reference = read_mono(Path(config.reference_dir) / path.name, sample_rate)
+            reference_path = Path(config.reference_dir) / path.name
+            if not reference_path.is_file():
+                raise FileNotFoundError(
+                    f"Missing reference for {path.name}: {reference_path}"
+                )
+            reference = read_mono(reference_path, sample_rate)
+            reference_mos = mos(reference, torch.tensor([reference.size(1)]))
             n = min(reference.size(1), generated.size(1))
             reference = reference[:, :n]
             generated = generated[:, :n]
@@ -50,7 +57,7 @@ def main(config):
             stoi_score = stoi(reference[0].numpy(), generated[0].numpy(), sample_rate)
             if not (math.isfinite(pesq_score) and math.isfinite(stoi_score)):
                 raise ValueError(f"Undefined PESQ or STOI for {path.name}")
-            row.extend([pesq_score, stoi_score])
+            row.extend([reference_mos, pesq_score, stoi_score])
         scores.append(row)
 
     output = Path(config.output_csv)
@@ -61,7 +68,7 @@ def main(config):
         writer.writerows(scores)
     for index, name in enumerate(columns, start=1):
         average = mean(row[index] for row in scores)
-        print(f"Mean {name.upper()} ({len(scores)} files): {average:.4f}")
+        print(f"Mean {name} ({len(scores)} files): {average:.4f}")
     print(output)
 
 
