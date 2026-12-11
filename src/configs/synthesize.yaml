@@ -1,0 +1,12 @@
+defaults:
+  - acoustic_model: tacotron2
+  - mel: tacotron2
+  - _self_
+
+checkpoint: ???
+dataset_dir: null
+text: null
+output_dir: ???
+dataset:
+  _target_: src.datasets.custom_dir_dataset.CustomDirDataset
+  dataset_dir: ${dataset_dir}
