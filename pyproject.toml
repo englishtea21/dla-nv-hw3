@@ -6,7 +6,6 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "auraloss>=0.4.0",
     "comet-ml",
-    "datasets",
     "huggingface-hub",
     "hydra-core",
     "ipykernel>=7.4.0",
@@ -23,7 +22,6 @@ dependencies = [
     "speechbrain==1.1.2",
     "torch==2.8.0; sys_platform == 'darwin'",
     "torch==2.9.1+cu130; sys_platform == 'linux'",
-    "torch-audiomentations",
     "torchaudio==2.8.0; sys_platform == 'darwin'",
     "torchaudio==2.9.1+cu130; sys_platform == 'linux'",
     "torchcodec==0.8.1+cu130; sys_platform == 'linux'",
@@ -31,7 +29,6 @@ dependencies = [
     "torchvision==0.24.1+cu130; sys_platform == 'linux'",
     "tqdm",
     "wandb",
-    "wget",
 ]
 
 [dependency-groups]
